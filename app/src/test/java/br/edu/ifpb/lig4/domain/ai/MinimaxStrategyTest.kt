@@ -9,6 +9,7 @@ import br.edu.ifpb.lig4.domain.player.CpuPlayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class MinimaxStrategyTest {
 
@@ -52,6 +53,28 @@ class MinimaxStrategyTest {
             dropDisc(3, Disc(DiscColor.RED))
         }
         assertTrue(strategy.selectColumn(horizontalThreat, DiscColor.BLUE) in setOf(0, 4))
+    }
+
+    @Test
+    fun `selects every move in under 100 ms across full matches`() {
+        val rng = Random(11)
+        var slowestMoveMs = 0L
+        val match = Match(cpuPlayer = CpuPlayer(strategy = MoveStrategy { board, color ->
+            val start = System.nanoTime()
+            strategy.selectColumn(board, color).also {
+                slowestMoveMs = maxOf(slowestMoveMs, (System.nanoTime() - start) / 1_000_000)
+            }
+        }))
+
+        repeat(5) {
+            while (match.state is MatchState.InProgress) {
+                match.playHumanTurn(match.board.validColumns().random(rng))
+                match.playCpuTurn()
+            }
+            match.reset()
+        }
+
+        assertTrue("slowest CPU move took ${slowestMoveMs}ms", slowestMoveMs < 100)
     }
 
     @Test
