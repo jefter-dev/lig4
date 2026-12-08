@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,16 +45,8 @@ fun BoardSection(
         }
     }
 
-    val pulseTransition = rememberInfiniteTransition(label = "winPulse")
-    val winPulse by pulseTransition.animateFloat(
-        initialValue = 0.7f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 650),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "winPulseAlpha"
-    )
+    // The infinite pulse only exists while a match is won; otherwise the canvas stays idle between moves.
+    val winPulse = if (matchState is MatchState.Won) rememberWinPulse() else null
 
     val winningLine = remember(matchState) {
         if (matchState is MatchState.Won) matchState.winningCells else emptyList()
@@ -74,7 +66,7 @@ fun BoardSection(
                 dropFraction = dropProgress.value,
                 winningSet = winningSet,
                 winningLine = winningLine,
-                winPulse = winPulse
+                winPulse = winPulse?.value ?: 1f
             )
         }
 
@@ -85,3 +77,15 @@ fun BoardSection(
         )
     }
 }
+
+@Composable
+private fun rememberWinPulse(): State<Float> =
+    rememberInfiniteTransition(label = "winPulse").animateFloat(
+        initialValue = 0.7f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 650),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "winPulseAlpha"
+    )
