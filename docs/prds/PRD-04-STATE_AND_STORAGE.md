@@ -24,10 +24,12 @@ Implementar a camada de persistência local do placar (`data`) e o controlador r
   - `isCpuThinking: Boolean`
   - `scoreBoard: ScoreBoard`
   - `showEndDialog: Boolean`
+  - `showResetDialog: Boolean` (adicionado na Fase 7)
   - Propriedade calculada `canHumanInteract: Boolean`
 - `class MatchViewModel`:
   - Recebe `ScoreRepository`, `MoveStrategy` (padrão `MinimaxStrategy()`), `aiDispatcher: CoroutineDispatcher` e `cpuVisualDelayMs: Long` via construtor (permitindo injeção em testes unitários).
   - Ações públicas: `onSelectColumn(col: Int)`, `startNewMatch()`, `dismissEndDialog()`, `resetScoreBoard()`.
+  - Ações adicionadas na Fase 7 para o diálogo de confirmação: `requestResetScore()` (abre) e `dismissResetDialog()` (cancela). `resetScoreBoard()` também fecha o diálogo.
 
 ## 3. Regras de Fluxo Assíncrono
 1. Ao receber `onSelectColumn(col)`, se `canHumanInteract` for `true` e `board.canDrop(col)` for válido, aplica `match.playHumanTurn(col)` imediatamente e emite o novo `MatchUiState`.
@@ -40,3 +42,4 @@ Implementar a camada de persistência local do placar (`data`) e o controlador r
   - Verifica estado inicial (turno vermelho, 21 fichas cada, placar carregado do repositório).
   - Simula jogada humana seguida da resposta automática da CPU.
   - Valida incremento e persistência do placar em vitórias e empates, além de `resetScoreBoard()` e `startNewMatch()`.
+  - Valida o fluxo do diálogo de reset: cancelar preserva o placar; confirmar zera o placar e fecha o diálogo (Fase 7).
