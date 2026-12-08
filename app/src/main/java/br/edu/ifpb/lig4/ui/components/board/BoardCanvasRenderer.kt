@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import br.edu.ifpb.lig4.domain.board.Board
 import br.edu.ifpb.lig4.domain.model.DiscColor
@@ -72,19 +73,31 @@ private fun DrawScope.drawBoardBorder(cornerRadius: CornerRadius) {
 }
 
 private fun DrawScope.drawEmptySlots(geometry: BoardGeometry) {
+    val radius = geometry.slotRadius
+    // Top inner shadow + lower rim light make cavities look recessed; brushes are built once
+    // around the origin and reused for every slot via translate().
+    val innerShadow = Brush.verticalGradient(
+        colors = listOf(Color.Black.copy(alpha = 0.85f), Color.Transparent),
+        startY = -radius,
+        endY = radius * 0.25f
+    )
+    val rimInset = radius * 0.93f
+    val rimLight = Brush.verticalGradient(
+        colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.10f)),
+        startY = 0f,
+        endY = rimInset
+    )
+    val rimStroke = Stroke(width = 1.5.dp.toPx())
+
     for (row in 0 until Board.ROWS) {
         for (col in 0 until Board.COLS) {
             val center = geometry.centerOf(row, col)
-            drawCircle(
-                color = Color.Black.copy(alpha = 0.55f),
-                radius = geometry.slotRadius * 1.05f,
-                center = center
-            )
-            drawCircle(
-                color = EmptySlotColor,
-                radius = geometry.slotRadius,
-                center = center
-            )
+            translate(left = center.x, top = center.y) {
+                drawCircle(color = Color.Black.copy(alpha = 0.55f), radius = radius * 1.05f, center = Offset.Zero)
+                drawCircle(color = EmptySlotColor, radius = radius, center = Offset.Zero)
+                drawCircle(brush = innerShadow, radius = radius, center = Offset.Zero)
+                drawCircle(brush = rimLight, radius = rimInset, center = Offset.Zero, style = rimStroke)
+            }
         }
     }
 }
