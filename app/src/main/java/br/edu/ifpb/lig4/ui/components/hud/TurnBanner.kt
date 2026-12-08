@@ -38,6 +38,7 @@ import br.edu.ifpb.lig4.ui.theme.SurfaceSlate
 import br.edu.ifpb.lig4.ui.theme.TextMuted
 import br.edu.ifpb.lig4.ui.theme.TextPrimary
 import br.edu.ifpb.lig4.ui.theme.VictoryGold
+import br.edu.ifpb.lig4.ui.theme.VictoryGreen
 
 private data class BannerMessage(
     val title: String,
@@ -105,7 +106,7 @@ private fun bannerMessageFor(matchState: MatchState, isCpuThinking: Boolean): Ba
             DiscColor.RED -> BannerMessage(
                 title = "Você venceu!",
                 subtitle = "${matchState.winningCells.size} fichas vermelhas alinhadas",
-                accent = VictoryGold
+                accent = VictoryGreen
             )
             DiscColor.BLUE -> BannerMessage(
                 title = "A CPU venceu!",

@@ -44,6 +44,7 @@ import br.edu.ifpb.lig4.ui.theme.SurfaceSlate
 import br.edu.ifpb.lig4.ui.theme.TextMuted
 import br.edu.ifpb.lig4.ui.theme.TextPrimary
 import br.edu.ifpb.lig4.ui.theme.VictoryGold
+import br.edu.ifpb.lig4.ui.theme.VictoryGreen
 
 private enum class CardEmphasis { NONE, ACTIVE_TURN, WINNER }
 
@@ -75,6 +76,7 @@ fun ScoreHeader(
                 remainingDiscs = humanRemainingDiscs,
                 accent = HumanRedPrimary,
                 accentLight = HumanRedLight,
+                winnerColor = VictoryGreen,
                 emphasis = emphasisFor(DiscColor.RED, matchState),
                 mirrored = false,
                 modifier = Modifier.weight(1f)
@@ -89,6 +91,7 @@ fun ScoreHeader(
                 remainingDiscs = cpuRemainingDiscs,
                 accent = CpuBluePrimary,
                 accentLight = CpuBlueLight,
+                winnerColor = CpuBlueLight,
                 emphasis = emphasisFor(DiscColor.BLUE, matchState),
                 mirrored = true,
                 modifier = Modifier.weight(1f)
@@ -134,6 +137,7 @@ private fun PlayerScore(
     remainingDiscs: Int,
     accent: Color,
     accentLight: Color,
+    winnerColor: Color,
     emphasis: CardEmphasis,
     mirrored: Boolean,
     modifier: Modifier = Modifier
@@ -143,7 +147,7 @@ private fun PlayerScore(
         targetValue = when (emphasis) {
             CardEmphasis.NONE -> Color.Transparent
             CardEmphasis.ACTIVE_TURN -> accent
-            CardEmphasis.WINNER -> VictoryGold
+            CardEmphasis.WINNER -> winnerColor
         },
         label = "${label}IndicatorColor"
     )

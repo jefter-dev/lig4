@@ -64,6 +64,7 @@ flowchart LR
 | `SurfaceSlate` / `SurfaceElevated` | `#1E293B` / `#283548` | Cartões de placar, banners e diálogos. |
 | `HumanRedLight` / `Primary` / `Dark` | `#F87171` / `#EF4444` / `#B91C1C` | Ficha e destaques do Jogador Humano. |
 | `CpuBlueLight` / `Primary` / `Dark` | `#60A5FA` / `#3B82F6` / `#1D4ED8` | Ficha e destaques da CPU. |
-| `VictoryGold` | `#FACC15` | Destaque das fichas alinhadas vencedoras e empates. |
+| `VictoryGold` | `#FACC15` | Destaque das fichas alinhadas vencedoras no tabuleiro e empates. |
+| `VictoryGreen` | `#4ADE80` | Vitória do jogador humano (título do diálogo, banner e indicador do placar), distinguindo-a visualmente do empate. |
 
 - **Semântica e Áreas de Toque:** Cada uma das 7 colunas interativas deve expor `contentDescription = "Coluna ${col + 1}"` (texto lido em voz alta pelo leitor de tela, portanto em português) e cobrir toda a altura do tabuleiro para garantir precisão de toque em qualquer tamanho de tela.

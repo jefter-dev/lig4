@@ -9,7 +9,7 @@ Concluir a experiência de usuário do aplicativo adicionando o cabeçalho de id
 - Título estilizado `LIG 4` ladeado pelos indicadores cromáticos vermelho e azul.
 - **Faixa única de placar (minimalista)**, lida como um placar esportivo: `● VOCÊ  0 │ 0 EMPATES │ 2  CPU ●`.
   - **Lados `VOCÊ` (Vermelho) e `CPU` (Azul):** total de vitórias acumuladas em destaque e, sob o nome, o estoque restante de fichas em tempo real (`21 fichas` → `1 ficha` → `0 fichas`).
-  - **Indicador de turno:** barra fina sob o jogador ativo que anima cor (`animateColorAsState`) e largura (`animateFloatAsState`): cor do jogador durante o seu turno e `VictoryGold` para quem venceu a partida. A barra tem altura fixa para nunca alterar o tamanho da faixa.
+  - **Indicador de turno:** barra fina sob o jogador ativo que anima cor (`animateColorAsState`) e largura (`animateFloatAsState`): cor do jogador durante o seu turno e, ao fim da partida, `VictoryGreen` sob `VOCÊ` quando o humano vence ou azul claro sob `CPU` quando a CPU vence. A barra tem altura fixa para nunca alterar o tamanho da faixa.
   - **Centro (`EMPATES`):** contagem acumulada de partidas empatadas; o número fica dourado quando a partida atual termina empatada.
 - *Revisão na Fase 7:* os cartões separados com borda animada, previstos originalmente, foram substituídos por esta faixa a pedido do produto.
 
@@ -24,6 +24,7 @@ Concluir a experiência de usuário do aplicativo adicionando o cabeçalho de id
 | Vitória da CPU | A CPU venceu! | 4 fichas azuis alinhadas |
 | Empate | Empate! | Tabuleiro completo, sem vencedor |
 
+- Cores de destaque: vermelho no turno humano, azul no turno e na vitória da CPU, `VictoryGreen` na vitória humana e `VictoryGold` apenas no empate (o mesmo critério vale para o título do `MatchEndDialog`).
 - Anuncia as mudanças aos leitores de tela (`liveRegion = Polite`).
 
 ### 2.3. Barra de Ações e Diálogos (`hud/ActionFooter.kt` & `dialogs/MatchDialogs.kt`)

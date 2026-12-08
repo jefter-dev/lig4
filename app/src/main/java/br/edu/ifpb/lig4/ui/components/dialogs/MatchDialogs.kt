@@ -32,6 +32,7 @@ import br.edu.ifpb.lig4.ui.theme.SurfaceSlate
 import br.edu.ifpb.lig4.ui.theme.TextMuted
 import br.edu.ifpb.lig4.ui.theme.TextPrimary
 import br.edu.ifpb.lig4.ui.theme.VictoryGold
+import br.edu.ifpb.lig4.ui.theme.VictoryGreen
 
 private data class EndDialogContent(
     val title: String,
@@ -151,7 +152,7 @@ private fun endDialogContentFor(result: MatchState): EndDialogContent? = when (r
         DiscColor.RED -> EndDialogContent(
             title = "Vitória!",
             message = "Parabéns! Você alinhou ${result.winningCells.size} fichas vermelhas e venceu a CPU.",
-            accent = VictoryGold
+            accent = VictoryGreen
         )
         DiscColor.BLUE -> EndDialogContent(
             title = "Derrota",
