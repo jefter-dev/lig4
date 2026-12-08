@@ -53,7 +53,7 @@ A documentação de engenharia completa (diretrizes e PRDs de cada fase) está e
 
 ## Testes
 
-Os testes unitários cobrem regras do tabuleiro, fluxo da partida, táticas da IA e o `MatchViewModel`:
+Os testes unitários cobrem regras do tabuleiro, fluxo da partida, táticas e tempo de resposta da IA e o `MatchViewModel`. Há também uma auditoria (`RulesComplianceAuditTest`) que joga milhares de partidas aleatórias e confere cada jogada contra um árbitro independente:
 
 ```bash
 ./gradlew testDebugUnitTest
