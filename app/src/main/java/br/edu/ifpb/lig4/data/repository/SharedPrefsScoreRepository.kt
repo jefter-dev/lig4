@@ -1,6 +1,7 @@
 package br.edu.ifpb.lig4.data.repository
 
 import android.content.Context
+import androidx.core.content.edit
 import br.edu.ifpb.lig4.domain.model.ScoreBoard
 
 class SharedPrefsScoreRepository(context: Context) : ScoreRepository {
@@ -17,15 +18,15 @@ class SharedPrefsScoreRepository(context: Context) : ScoreRepository {
     }
 
     override fun save(scoreBoard: ScoreBoard) {
-        prefs.edit()
-            .putInt(KEY_HUMAN_WINS, scoreBoard.humanWins)
-            .putInt(KEY_CPU_WINS, scoreBoard.cpuWins)
-            .putInt(KEY_DRAWS, scoreBoard.draws)
-            .apply()
+        prefs.edit {
+            putInt(KEY_HUMAN_WINS, scoreBoard.humanWins)
+            putInt(KEY_CPU_WINS, scoreBoard.cpuWins)
+            putInt(KEY_DRAWS, scoreBoard.draws)
+        }
     }
 
     override fun clear() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 
     companion object {
