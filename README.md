@@ -48,7 +48,7 @@ A documentação de engenharia completa (diretrizes e PRDs de cada fase) está e
 ## Requisitos
 
 - JDK 17 ou superior
-- Android SDK com a plataforma 37 instalada (`compileSdk = 37`, `minSdk = 26`)
+- Android SDK com a plataforma **37.1** instalada (`compileSdk = 37.1`, `targetSdk = 37`, `minSdk = 26`). No Android Studio: *Settings → Android SDK → SDK Platforms → Show Package Details → Android SDK Platform 37.1*
 - Arquivo `local.properties` apontando para o SDK (`sdk.dir=...`), criado automaticamente pelo Android Studio
 
 ## Testes

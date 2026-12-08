@@ -19,13 +19,14 @@ Embora o **Lig 4** seja executado localmente no dispositivo Android, as camadas 
 ### 2.1. Encapsulamento Estrito
 - Estruturas internas de armazenamento (como o array de slots dentro de `Column` ou a lista de `Column` dentro de `Board`) devem ser `private`.
 - Nenhuma classe externa pode alterar diretamente uma célula do tabuleiro; toda inserção passa obrigatoriamente por `Board.dropDisc(col, disc)`, preservando a invariante da gravidade.
+- O agregado `Match` mantém o `Board` e os jogadores `private`: expõe o tabuleiro apenas pela interface somente leitura `BoardView` e o estoque de fichas por `humanRemainingDiscs` / `cpuRemainingDiscs`. Assim, nenhuma camada externa consegue jogar fora de turno ou consumir fichas sem passar pelas regras da partida.
 
 ### 2.2. Herança e Polimorfismo (`Player`)
 - A classe abstrata `Player` encapsula os atributos e invariantes comuns a qualquer participante: `name`, `color: DiscColor` e o estoque individual de **21 fichas** (`remainingDiscs`, `hasDiscs()`, `consumeDisc()`, `resetDiscs()`).
 - `HumanPlayer` e `CpuPlayer` especializam `Player`. `CpuPlayer` agrega uma instância de `MoveStrategy` para decidir sua jogada de maneira polimórfica.
 
 ### 2.3. Padrão *Strategy* (`MoveStrategy`)
-- A interface `MoveStrategy` define o contrato `selectColumn(board: Board, aiColor: DiscColor): Int`.
+- A interface `MoveStrategy` define o contrato `selectColumn(board: BoardView, aiColor: DiscColor): Int` (a estratégia só precisa ler o tabuleiro).
 - Permite injetar `MinimaxStrategy` em produção e estratégias determinísticas/mockadas durante testes unitários de `Match` e `MatchViewModel`.
 
 ### 2.4. Responsabilidade Única (SRP)
@@ -72,17 +73,17 @@ classDiagram
     class HumanPlayer
     class CpuPlayer {
         -strategy: MoveStrategy
-        +chooseColumn(board: Board) Int
+        +chooseColumn(board: BoardView) Int
     }
 
     class MoveStrategy {
         <<interface>>
-        +selectColumn(board: Board, aiColor: DiscColor) Int
+        +selectColumn(board: BoardView, aiColor: DiscColor) Int
     }
 
     class MinimaxStrategy {
         -maxDepth: Int
-        +selectColumn(board: Board, aiColor: DiscColor) Int
+        +selectColumn(board: BoardView, aiColor: DiscColor) Int
     }
 
     class Column {
@@ -95,29 +96,37 @@ classDiagram
         +clear()
     }
 
-    class Board {
-        -columns: List~Column~
+    class BoardView {
+        <<interface>>
         +moveCount: Int
+        +isFull() Boolean
         +canDrop(col: Int) Boolean
         +validColumns() List~Int~
         +discAt(row: Int, col: Int) Disc?
-        +dropDisc(col: Int, disc: Disc) Position
         +snapshot() Board
+    }
+
+    class Board {
+        -columns: List~Column~
+        +dropDisc(col: Int, disc: Disc) Position
         +reset()
     }
 
     class AlignmentDetector {
-        +findWinningLine(board: Board, origin: Position) List~Position~?
+        +findWinningLine(board: BoardView, origin: Position) List~Position~?
     }
 
     class Match {
-        +board: Board
-        +humanPlayer: HumanPlayer
-        +cpuPlayer: CpuPlayer
+        -board: Board
+        -humanPlayer: HumanPlayer
+        -cpuPlayer: CpuPlayer
+        +board: BoardView
+        +humanRemainingDiscs: Int
+        +cpuRemainingDiscs: Int
         +state: MatchState
         +lastMove: Position?
         +playHumanTurn(col: Int) MatchState
-        +playCpuTurn() MatchState
+        +playCpuTurn(precomputedColumn: Int?) MatchState
         +reset()
     }
 
@@ -132,6 +141,7 @@ classDiagram
     Player <|-- CpuPlayer
     CpuPlayer --> MoveStrategy
     MoveStrategy <|.. MinimaxStrategy
+    BoardView <|.. Board
     Board *-- "7" Column
     Column o-- "0..6" Disc
     Match *-- Board

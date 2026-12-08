@@ -11,33 +11,36 @@ Implementar o núcleo de domínio do **Lig 4** seguindo rigorosamente **Programa
 - `data class Position(val row: Int, val col: Int)`.
 - `sealed interface MatchState`:
   - `data class InProgress(val currentTurn: DiscColor) : MatchState`
-  - `data class Won(val winner: DiscColor, val winningCells: List<Position>) : MatchState`
-  - `data object Draw : MatchState`
+  - `sealed interface Finished : MatchState` (estados terminais)
+  - `data class Won(val winner: DiscColor, val winningCells: List<Position>) : Finished`
+  - `data object Draw : Finished`
 - `data class ScoreBoard(val humanWins: Int = 0, val cpuWins: Int = 0, val draws: Int = 0)` com métodos `recordWin(color: DiscColor)` e `recordDraw()`.
 
 ### 2.2. Hierarquia de Jogadores (`domain/player` & `domain/ai`)
 - `abstract class Player(val name: String, val color: DiscColor, initialDiscs: Int = 21)`:
   - Controla `remainingDiscs`, `hasDiscs()`, `consumeDisc(): Disc` e `resetDiscs()`.
 - `class HumanPlayer(name: String = "Human") : Player(name, DiscColor.RED)`.
-- `fun interface MoveStrategy { fun selectColumn(board: Board, aiColor: DiscColor): Int }`.
+- `fun interface MoveStrategy { fun selectColumn(board: BoardView, aiColor: DiscColor): Int }`.
 - `class CpuPlayer(private val strategy: MoveStrategy, name: String = "CPU") : Player(name, DiscColor.BLUE)`:
-  - Método `chooseColumn(board: Board): Int` delegando para `strategy.selectColumn(board.snapshot(), color)`.
+  - Método `chooseColumn(board: BoardView): Int` delegando para `strategy.selectColumn(board.snapshot(), color)`.
 
 ### 2.3. Tabuleiro e Detecção de Alinhamento (`domain/board`)
 - `class Column(private val capacity: Int = 6)`:
   - Encapsula os slots verticais (`row = 0` no topo até `row = 5` na base).
   - Expõe `isFull()`, `lowestEmptyRow()`, `discAt(row)`, `drop(disc): Int`, `copy()` e `clear()`.
-- `class Board`:
+- `interface BoardView`: contrato somente leitura do tabuleiro (`moveCount`, `isFull()`, `canDrop(col)`, `lowestAvailableRow(col)`, `validColumns()`, `discAt(row, col)`, `discAt(position)` e `snapshot(): Board`).
+- `class Board : BoardView`:
   - Composto por `7` objetos `Column` (`42` espaços totais).
-  - Expõe `moveCount`, `isFull()`, `canDrop(col)`, `validColumns()`, `discAt(row, col)`, `dropDisc(col, disc): Position`, `snapshot(): Board` e `reset()`.
+  - Além da leitura, expõe as operações de escrita `dropDisc(col, disc): Position` e `reset()`.
 - `class AlignmentDetector(private val connectLength: Int = 4)`:
-  - Método `findWinningLine(board: Board, origin: Position): List<Position>?` inspecionando as 4 direções (`horizontal`, `vertical`, `diagonal \` e `diagonal /`) a partir da última `Position` jogada e retornando a lista ordenada de coordenadas vencedoras quando `size >= 4`.
+  - Método `findWinningLine(board: BoardView, origin: Position): List<Position>?` inspecionando as 4 direções (`horizontal`, `vertical`, `diagonal \` e `diagonal /`) a partir da última `Position` jogada e retornando a lista ordenada de coordenadas vencedoras quando `size >= 4`.
 
 ### 2.4. Agregado da Partida (`domain/match`)
-- `class Match(val humanPlayer: HumanPlayer, val cpuPlayer: CpuPlayer, private val detector: AlignmentDetector = AlignmentDetector())`:
+- `class Match(private val humanPlayer: HumanPlayer, private val cpuPlayer: CpuPlayer, private val detector: AlignmentDetector = AlignmentDetector())`:
+  - Mantém o `Board` e os jogadores encapsulados; expõe `board: BoardView` (somente leitura), `humanRemainingDiscs`, `cpuRemainingDiscs`, `state` e `lastMove`.
   - Inicia sempre em `MatchState.InProgress(DiscColor.RED)`.
   - `playHumanTurn(col: Int): MatchState` valida turno humano, coluna livre e disponibilidade de fichas, consome 1 ficha vermelha, aplica no `Board` e atualiza `state`.
-  - `playCpuTurn(): MatchState` valida turno da CPU, consulta `cpuPlayer.chooseColumn(board)`, consome 1 ficha azul e atualiza `state`.
+  - `playCpuTurn(precomputedColumn: Int? = null): MatchState` valida turno da CPU, usa a coluna já calculada (quando informada) ou consulta `cpuPlayer.chooseColumn(board)`, consome 1 ficha azul e atualiza `state`. Coluna inválida recai na primeira coluna livre.
   - `reset()` restaura tabuleiro vazio, devolve as 21 fichas a cada jogador e reinicia o turno em `DiscColor.RED`.
 
 ## 3. Regras e Casos de Borda

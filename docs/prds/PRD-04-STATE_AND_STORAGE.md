@@ -29,11 +29,12 @@ Implementar a camada de persistência local do placar (`data`) e o controlador r
 - `class MatchViewModel`:
   - Recebe `ScoreRepository`, `MoveStrategy` (padrão `MinimaxStrategy()`), `aiDispatcher: CoroutineDispatcher`, `cpuVisualDelayMs: Long` e `customScope: CoroutineScope?` (padrão `null`, usando `viewModelScope`) via construtor, permitindo injeção em testes unitários.
   - Ações públicas: `onSelectColumn(col: Int)`, `startNewMatch()`, `dismissEndDialog()`, `resetScoreBoard()`.
+  - Criação pela fábrica `MatchViewModel.factory(scoreRepository)` (`viewModelFactory { initializer { ... } }`).
   - Ações adicionadas na Fase 7 para o diálogo de confirmação: `requestResetScore()` (abre) e `dismissResetDialog()` (cancela). `resetScoreBoard()` também fecha o diálogo.
 
 ## 3. Regras de Fluxo Assíncrono
 1. Ao receber `onSelectColumn(col)`, se `canHumanInteract` for `true` e `board.canDrop(col)` for válido, aplica `match.playHumanTurn(col)` imediatamente e emite o novo `MatchUiState`.
-2. Se a partida seguir em `MatchState.InProgress(DiscColor.BLUE)`, marca `isCpuThinking = true`, aguarda `cpuVisualDelayMs` (`420ms` em produção para concluir a animação da ficha humana) e calcula a coluna da CPU com a `MoveStrategy` no `aiDispatcher`, sobre um `snapshot()` isolado do tabuleiro. De volta à thread principal, aplica `match.playCpuTurn()` com a coluna já calculada, somente se a partida ainda estiver no turno da CPU.
+2. Se a partida seguir em `MatchState.InProgress(DiscColor.BLUE)`, marca `isCpuThinking = true`, aguarda `cpuVisualDelayMs` (`420ms` em produção para concluir a animação da ficha humana) e calcula a coluna com `cpuPlayer.chooseColumn(snapshot)` no `aiDispatcher`, sobre um `snapshot()` isolado do tabuleiro. De volta à thread principal, aplica `match.playCpuTurn(precomputedColumn = coluna)`, somente se a partida ainda estiver no turno da CPU.
 3. Caso o usuário clique em `startNewMatch()` enquanto a CPU estiver calculando, a coroutine pendente da CPU é cancelada com segurança (`Job.cancel()`) antes de reiniciar a partida.
 4. Ao atingir `Won` ou `Draw`, o placar é incrementado uma única vez por partida, salvo em `ScoreRepository` e `showEndDialog` passa a `true`.
 

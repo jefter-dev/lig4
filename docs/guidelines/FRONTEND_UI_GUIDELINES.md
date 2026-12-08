@@ -15,7 +15,7 @@ flowchart LR
 ```
 
 1. **Fonte Única de Verdade (`MatchUiState`):**
-   - Toda informação necessária para desenhar a tela reside em uma `data class MatchUiState` imutável exposta como `StateFlow<MatchUiState>`.
+   - Toda informação necessária para desenhar a tela reside em uma `data class MatchUiState` imutável exposta como `StateFlow<MatchUiState>`, coletada na tela com `collectAsStateWithLifecycle()` (a coleta pausa com o app em segundo plano).
    - *Composables* nunca chamam métodos mutáveis do domínio diretamente; eles apenas emitem eventos (`(Int) -> Unit`, `() -> Unit`) para cima (*State Hoisting*).
    - A visibilidade dos diálogos (`showEndDialog`, `showResetDialog`) também faz parte do `MatchUiState`. Apenas temporizações puramente visuais (ex.: aguardar a animação final antes de abrir um diálogo) podem ficar na própria tela.
 2. **Prevenção de Condições de Corrida no Toque:**
