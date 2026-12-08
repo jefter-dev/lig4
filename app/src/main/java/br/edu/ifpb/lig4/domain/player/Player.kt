@@ -14,7 +14,7 @@ abstract class Player(
     fun hasDiscs(): Boolean = remainingDiscs > 0
 
     fun consumeDisc(): Disc {
-        check(remainingDiscs > 0) { "O jogador $name não tem mais fichas disponíveis." }
+        check(remainingDiscs > 0) { "Player $name has no discs left." }
         remainingDiscs--
         return Disc(color)
     }

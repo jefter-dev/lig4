@@ -24,7 +24,7 @@ class Column private constructor(
 
     fun drop(disc: Disc): Int {
         val targetRow = lowestEmptyRow()
-            ?: throw IllegalArgumentException("Não é possível inserir ficha em uma coluna cheia.")
+            ?: throw IllegalArgumentException("Cannot drop a disc into a full column.")
         slots[targetRow] = disc
         return targetRow
     }

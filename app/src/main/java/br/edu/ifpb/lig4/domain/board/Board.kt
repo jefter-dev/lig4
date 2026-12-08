@@ -31,7 +31,7 @@ class Board private constructor(
     fun discAt(position: Position): Disc? = discAt(position.row, position.col)
 
     fun dropDisc(col: Int, disc: Disc): Position {
-        require(col in 0 until COLS) { "Coluna inválida: $col." }
+        require(col in 0 until COLS) { "Invalid column: $col." }
         val row = columns[col].drop(disc)
         moveCount++
         return Position(row, col)

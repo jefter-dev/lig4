@@ -10,12 +10,12 @@ class MinimaxStrategy(
 ) : MoveStrategy {
 
     init {
-        require(maxDepth >= 1) { "A profundidade máxima da IA deve ser pelo menos 1." }
+        require(maxDepth >= 1) { "AI max depth must be at least 1." }
     }
 
     override fun selectColumn(board: Board, aiColor: DiscColor): Int {
         val validCols = board.validColumns()
-        require(validCols.isNotEmpty()) { "Não há colunas disponíveis para jogar." }
+        require(validCols.isNotEmpty()) { "No columns available to play." }
         if (validCols.size == 1) return validCols.first()
 
         val opponentColor = aiColor.opponent()
