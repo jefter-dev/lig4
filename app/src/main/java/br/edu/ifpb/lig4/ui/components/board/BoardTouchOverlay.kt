@@ -12,10 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import br.edu.ifpb.lig4.domain.board.Board
+import br.edu.ifpb.lig4.domain.board.BoardView
 
 @Composable
 fun BoardTouchOverlay(
-    board: Board,
+    board: BoardView,
     canHumanInteract: Boolean,
     onSelectColumn: (Int) -> Unit,
     modifier: Modifier = Modifier

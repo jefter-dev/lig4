@@ -20,13 +20,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import br.edu.ifpb.lig4.domain.board.Board
+import br.edu.ifpb.lig4.domain.board.BoardView
 import br.edu.ifpb.lig4.domain.model.MatchState
 import br.edu.ifpb.lig4.domain.model.Position
 
 @Composable
 fun BoardSection(
-    board: Board,
+    board: BoardView,
     matchState: MatchState,
     lastMove: Position?,
     moveSequence: Long,

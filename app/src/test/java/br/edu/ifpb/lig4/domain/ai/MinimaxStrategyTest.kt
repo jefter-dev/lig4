@@ -100,6 +100,6 @@ class MinimaxStrategyTest {
 
         assertEquals(MatchState.InProgress(DiscColor.RED), stateAfterCpu)
         assertEquals(2, match.board.moveCount)
-        assertEquals(20, match.cpuPlayer.remainingDiscs)
+        assertEquals(20, match.cpuRemainingDiscs)
     }
 }

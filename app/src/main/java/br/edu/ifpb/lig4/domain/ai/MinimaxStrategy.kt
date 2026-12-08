@@ -1,6 +1,7 @@
 package br.edu.ifpb.lig4.domain.ai
 
 import br.edu.ifpb.lig4.domain.board.Board
+import br.edu.ifpb.lig4.domain.board.BoardView
 import br.edu.ifpb.lig4.domain.model.DiscColor
 import kotlin.math.max
 import kotlin.math.min
@@ -13,7 +14,7 @@ class MinimaxStrategy(
         require(maxDepth >= 1) { "AI max depth must be at least 1." }
     }
 
-    override fun selectColumn(board: Board, aiColor: DiscColor): Int {
+    override fun selectColumn(board: BoardView, aiColor: DiscColor): Int {
         val validCols = board.validColumns()
         require(validCols.isNotEmpty()) { "No columns available to play." }
         if (validCols.size == 1) return validCols.first()
@@ -140,7 +141,7 @@ class MinimaxStrategy(
     }
 
     private fun encodeBoard(
-        board: Board,
+        board: BoardView,
         aiColor: DiscColor,
         opponentColor: DiscColor
     ): IntArray {
@@ -209,9 +210,9 @@ class MinimaxStrategy(
         val centerCol = COLS / 2
 
         for (r in 0 until ROWS) {
-            score += pieceCenterWeight(grid[r * COLS + centerCol], 6)
-            score += pieceCenterWeight(grid[r * COLS + (centerCol - 1)], 3)
-            score += pieceCenterWeight(grid[r * COLS + (centerCol + 1)], 3)
+            score += pieceCenterWeight(grid[r * COLS + centerCol], CENTER_COLUMN_BONUS)
+            score += pieceCenterWeight(grid[r * COLS + (centerCol - 1)], NEAR_CENTER_BONUS)
+            score += pieceCenterWeight(grid[r * COLS + (centerCol + 1)], NEAR_CENTER_BONUS)
         }
 
         // Scan all 69 four-cell windows (horizontal, vertical, and both diagonals).
@@ -272,12 +273,12 @@ class MinimaxStrategy(
         if (d == AI_PIECE) aiCount++ else if (d == OPPONENT_PIECE) oppCount++ else emptyCount++
 
         return when {
-            aiCount == 4 -> 10_000
-            aiCount == 3 && emptyCount == 1 -> 60
-            aiCount == 2 && emptyCount == 2 -> 12
-            oppCount == 4 -> -10_000
-            oppCount == 3 && emptyCount == 1 -> -85
-            oppCount == 2 && emptyCount == 2 -> -14
+            aiCount == 4 -> FOUR_WINDOW_SCORE
+            aiCount == 3 && emptyCount == 1 -> AI_OPEN_THREE_SCORE
+            aiCount == 2 && emptyCount == 2 -> AI_OPEN_TWO_SCORE
+            oppCount == 4 -> -FOUR_WINDOW_SCORE
+            oppCount == 3 && emptyCount == 1 -> -OPPONENT_OPEN_THREE_PENALTY
+            oppCount == 2 && emptyCount == 2 -> -OPPONENT_OPEN_TWO_PENALTY
             else -> 0
         }
     }
@@ -294,6 +295,15 @@ class MinimaxStrategy(
         private const val WIN_SCORE = 1_000_000
         private const val POS_INF = Int.MAX_VALUE / 2
         private const val NEG_INF = Int.MIN_VALUE / 2
+
+        // Heuristic weights: opponent threats weigh more than equivalent AI chances, so defense wins ties.
+        private const val CENTER_COLUMN_BONUS = 6
+        private const val NEAR_CENTER_BONUS = 3
+        private const val FOUR_WINDOW_SCORE = 10_000
+        private const val AI_OPEN_THREE_SCORE = 60
+        private const val AI_OPEN_TWO_SCORE = 12
+        private const val OPPONENT_OPEN_THREE_PENALTY = 85
+        private const val OPPONENT_OPEN_TWO_PENALTY = 14
 
         // Center-out ordering maximizes alpha-beta cutoffs.
         private val COLUMN_ORDER = intArrayOf(3, 2, 4, 1, 5, 0, 6)

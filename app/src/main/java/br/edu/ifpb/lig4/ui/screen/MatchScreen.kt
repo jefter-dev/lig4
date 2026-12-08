@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.edu.ifpb.lig4.domain.model.MatchState
 import br.edu.ifpb.lig4.ui.components.board.BoardSection
 import br.edu.ifpb.lig4.ui.components.dialogs.MatchEndDialog
@@ -37,7 +37,7 @@ private const val END_DIALOG_DELAY_MS = 900L
 
 @Composable
 fun MatchScreen(viewModel: MatchViewModel) {
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val contentModifier = Modifier
         .widthIn(max = 520.dp)
         .fillMaxWidth()
@@ -95,7 +95,7 @@ fun MatchScreen(viewModel: MatchViewModel) {
     }
 
     val result = state.matchState
-    if (endDialogVisible && state.showEndDialog && result !is MatchState.InProgress) {
+    if (endDialogVisible && state.showEndDialog && result is MatchState.Finished) {
         MatchEndDialog(
             result = result,
             scoreBoard = state.scoreBoard,

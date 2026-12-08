@@ -6,7 +6,7 @@ import br.edu.ifpb.lig4.domain.model.Position
 class AlignmentDetector(
     private val connectLength: Int = DEFAULT_CONNECT_LENGTH
 ) {
-    fun findWinningLine(board: Board, origin: Position): List<Position>? {
+    fun findWinningLine(board: BoardView, origin: Position): List<Position>? {
         val targetColor = board.discAt(origin)?.color ?: return null
 
         for ((dRow, dCol) in AXES) {
@@ -19,7 +19,7 @@ class AlignmentDetector(
     }
 
     private fun collectAxis(
-        board: Board,
+        board: BoardView,
         origin: Position,
         color: DiscColor,
         dRow: Int,

@@ -6,29 +6,29 @@ import br.edu.ifpb.lig4.domain.model.Position
 class Board private constructor(
     private val columns: List<Column>,
     moveCount: Int
-) {
+) : BoardView {
     constructor() : this(List(COLS) { Column(ROWS) }, 0)
 
-    var moveCount: Int = moveCount
+    override var moveCount: Int = moveCount
         private set
 
-    fun isFull(): Boolean = moveCount >= TOTAL_CELLS
+    override fun isFull(): Boolean = moveCount >= TOTAL_CELLS
 
-    fun canDrop(col: Int): Boolean = col in 0 until COLS && !columns[col].isFull()
+    override fun canDrop(col: Int): Boolean = col in 0 until COLS && !columns[col].isFull()
 
-    fun lowestAvailableRow(col: Int): Int? {
+    override fun lowestAvailableRow(col: Int): Int? {
         if (col !in 0 until COLS) return null
         return columns[col].lowestEmptyRow()
     }
 
-    fun validColumns(): List<Int> = (0 until COLS).filter { canDrop(it) }
+    override fun validColumns(): List<Int> = (0 until COLS).filter { canDrop(it) }
 
-    fun discAt(row: Int, col: Int): Disc? {
+    override fun discAt(row: Int, col: Int): Disc? {
         if (col !in 0 until COLS) return null
         return columns[col].discAt(row)
     }
 
-    fun discAt(position: Position): Disc? = discAt(position.row, position.col)
+    override fun discAt(position: Position): Disc? = discAt(position.row, position.col)
 
     fun dropDisc(col: Int, disc: Disc): Position {
         require(col in 0 until COLS) { "Invalid column: $col." }
@@ -37,7 +37,7 @@ class Board private constructor(
         return Position(row, col)
     }
 
-    fun snapshot(): Board = Board(columns.map { it.copy() }, moveCount)
+    override fun snapshot(): Board = Board(columns.map { it.copy() }, moveCount)
 
     fun reset() {
         columns.forEach { it.clear() }

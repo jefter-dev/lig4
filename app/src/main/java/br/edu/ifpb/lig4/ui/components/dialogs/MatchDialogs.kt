@@ -42,12 +42,12 @@ private data class EndDialogContent(
 
 @Composable
 fun MatchEndDialog(
-    result: MatchState,
+    result: MatchState.Finished,
     scoreBoard: ScoreBoard,
     onPlayAgain: () -> Unit,
     onViewBoard: () -> Unit
 ) {
-    val content = endDialogContentFor(result) ?: return
+    val content = endDialogContentFor(result)
 
     AlertDialog(
         onDismissRequest = onViewBoard,
@@ -147,7 +147,7 @@ private fun ScoreSummaryItem(label: String, value: Int, color: Color) {
     }
 }
 
-private fun endDialogContentFor(result: MatchState): EndDialogContent? = when (result) {
+private fun endDialogContentFor(result: MatchState.Finished): EndDialogContent = when (result) {
     is MatchState.Won -> when (result.winner) {
         DiscColor.RED -> EndDialogContent(
             title = "Vitória!",
@@ -165,5 +165,4 @@ private fun endDialogContentFor(result: MatchState): EndDialogContent? = when (r
         message = "Todos os 42 espaços foram preenchidos sem que ninguém alinhasse 4 fichas.",
         accent = VictoryGold
     )
-    is MatchState.InProgress -> null
 }

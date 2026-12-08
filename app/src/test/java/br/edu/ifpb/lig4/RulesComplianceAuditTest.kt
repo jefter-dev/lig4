@@ -4,6 +4,7 @@ import br.edu.ifpb.lig4.data.repository.ScoreRepository
 import br.edu.ifpb.lig4.domain.ai.MinimaxStrategy
 import br.edu.ifpb.lig4.domain.ai.MoveStrategy
 import br.edu.ifpb.lig4.domain.board.Board
+import br.edu.ifpb.lig4.domain.board.BoardView
 import br.edu.ifpb.lig4.domain.match.Match
 import br.edu.ifpb.lig4.domain.model.DiscColor
 import br.edu.ifpb.lig4.domain.model.MatchState
@@ -23,7 +24,7 @@ class RulesComplianceAuditTest {
     private data class Outcome(var humanWins: Int = 0, var cpuWins: Int = 0, var draws: Int = 0, var winsOnLastCell: Int = 0)
 
     // Independent referee: brute-force scan of all 4-cell windows, sharing no code with AlignmentDetector.
-    private fun refereeHasFour(board: Board, color: DiscColor): Boolean {
+    private fun refereeHasFour(board: BoardView, color: DiscColor): Boolean {
         val dirs = listOf(0 to 1, 1 to 0, 1 to 1, 1 to -1)
         for (r in 0 until Board.ROWS) for (c in 0 until Board.COLS) for ((dr, dc) in dirs) {
             if ((0 until 4).all { k -> board.discAt(r + dr * k, c + dc * k)?.color == color }) return true
@@ -31,7 +32,7 @@ class RulesComplianceAuditTest {
         return false
     }
 
-    private fun discsInColumn(board: Board, col: Int): Int =
+    private fun discsInColumn(board: BoardView, col: Int): Int =
         (0 until Board.ROWS).count { board.discAt(it, col) != null }
 
     private fun playAuditedGame(match: Match, rng: Random, outcome: Outcome) {
@@ -55,8 +56,8 @@ class RulesComplianceAuditTest {
             assertEquals(expectedTurn, match.board.discAt(placed)?.color)
             assertEquals("gravity", Board.ROWS - 1 - discsInColumn(before, placed.col), placed.row)
             assertEquals(Board.ROWS - 1 - discsInColumn(match.board, placed.col) + 1, placed.row)
-            assertEquals(21 - humanMoves, match.humanPlayer.remainingDiscs)
-            assertEquals(21 - cpuMoves, match.cpuPlayer.remainingDiscs)
+            assertEquals(21 - humanMoves, match.humanRemainingDiscs)
+            assertEquals(21 - cpuMoves, match.cpuRemainingDiscs)
 
             when {
                 refereeHasFour(match.board, expectedTurn) -> {

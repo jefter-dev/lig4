@@ -2,6 +2,7 @@ package br.edu.ifpb.lig4.domain.match
 
 import br.edu.ifpb.lig4.domain.board.AlignmentDetector
 import br.edu.ifpb.lig4.domain.board.Board
+import br.edu.ifpb.lig4.domain.board.BoardView
 import br.edu.ifpb.lig4.domain.model.DiscColor
 import br.edu.ifpb.lig4.domain.model.MatchState
 import br.edu.ifpb.lig4.domain.model.Position
@@ -10,11 +11,15 @@ import br.edu.ifpb.lig4.domain.player.HumanPlayer
 import br.edu.ifpb.lig4.domain.player.Player
 
 class Match(
-    val humanPlayer: HumanPlayer = HumanPlayer(),
-    val cpuPlayer: CpuPlayer,
+    private val humanPlayer: HumanPlayer = HumanPlayer(),
+    private val cpuPlayer: CpuPlayer,
     private val detector: AlignmentDetector = AlignmentDetector()
 ) {
-    val board: Board = Board()
+    private val _board = Board()
+    val board: BoardView get() = _board
+
+    val humanRemainingDiscs: Int get() = humanPlayer.remainingDiscs
+    val cpuRemainingDiscs: Int get() = cpuPlayer.remainingDiscs
 
     var state: MatchState = MatchState.InProgress(DiscColor.RED)
         private set
@@ -29,11 +34,11 @@ class Match(
         return executeTurn(humanPlayer, col)
     }
 
-    fun playCpuTurn(): MatchState {
+    fun playCpuTurn(precomputedColumn: Int? = null): MatchState {
         if (state != MatchState.InProgress(DiscColor.BLUE)) return state
         if (!cpuPlayer.hasDiscs() || board.isFull()) return state
 
-        val chosenCol = cpuPlayer.chooseColumn(board)
+        val chosenCol = precomputedColumn ?: cpuPlayer.chooseColumn(board)
         val validCol = if (board.canDrop(chosenCol)) {
             chosenCol
         } else {
@@ -44,7 +49,7 @@ class Match(
     }
 
     fun reset() {
-        board.reset()
+        _board.reset()
         humanPlayer.resetDiscs()
         cpuPlayer.resetDiscs()
         lastMove = null
@@ -52,7 +57,7 @@ class Match(
     }
 
     private fun executeTurn(player: Player, col: Int): MatchState {
-        val placedAt = board.dropDisc(col, player.consumeDisc())
+        val placedAt = _board.dropDisc(col, player.consumeDisc())
         lastMove = placedAt
 
         val winningLine = detector.findWinningLine(board, placedAt)

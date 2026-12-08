@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import br.edu.ifpb.lig4.domain.board.Board
+import br.edu.ifpb.lig4.domain.board.BoardView
 import br.edu.ifpb.lig4.domain.model.DiscColor
 import br.edu.ifpb.lig4.domain.model.Position
 import br.edu.ifpb.lig4.ui.theme.BoardFrameBottom
@@ -38,7 +39,7 @@ private class BoardGeometry(size: Size, paddingPx: Float) {
 }
 
 internal fun DrawScope.renderBoardCanvas(
-    board: Board,
+    board: BoardView,
     lastMove: Position?,
     dropFraction: Float,
     winningSet: Set<Position>,
@@ -103,7 +104,7 @@ private fun DrawScope.drawEmptySlots(geometry: BoardGeometry) {
 }
 
 private fun DrawScope.drawPlacedDiscs(
-    board: Board,
+    board: BoardView,
     geometry: BoardGeometry,
     lastMove: Position?,
     dropFraction: Float,

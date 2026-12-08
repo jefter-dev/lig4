@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lig4Theme {
                 val matchViewModel: MatchViewModel = viewModel(
-                    factory = MatchViewModel.Factory(scoreRepository)
+                    factory = MatchViewModel.factory(scoreRepository)
                 )
                 MatchScreen(viewModel = matchViewModel)
             }

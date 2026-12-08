@@ -3,6 +3,8 @@ package br.edu.ifpb.lig4.ui.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import br.edu.ifpb.lig4.data.repository.ScoreRepository
 import br.edu.ifpb.lig4.domain.ai.MinimaxStrategy
 import br.edu.ifpb.lig4.domain.ai.MoveStrategy
@@ -32,16 +34,8 @@ class MatchViewModel(
     private val customScope: CoroutineScope? = null
 ) : ViewModel() {
 
-    private var precomputedCpuColumn: Int? = null
-
-    private val match = Match(
-        humanPlayer = HumanPlayer(),
-        cpuPlayer = CpuPlayer(
-            strategy = MoveStrategy { board, aiColor ->
-                precomputedCpuColumn ?: moveStrategy.selectColumn(board, aiColor)
-            }
-        )
-    )
+    private val cpuPlayer = CpuPlayer(strategy = moveStrategy)
+    private val match = Match(humanPlayer = HumanPlayer(), cpuPlayer = cpuPlayer)
 
     private val activeScope: CoroutineScope
         get() = customScope ?: viewModelScope
@@ -71,7 +65,6 @@ class MatchViewModel(
 
     fun startNewMatch() {
         cpuTurnJob?.cancel()
-        precomputedCpuColumn = null
         match.reset()
         _uiState.update { current ->
             current.copy(
@@ -79,8 +72,8 @@ class MatchViewModel(
                 matchState = match.state,
                 lastMove = null,
                 moveSequence = current.moveSequence + 1L,
-                humanRemainingDiscs = match.humanPlayer.remainingDiscs,
-                cpuRemainingDiscs = match.cpuPlayer.remainingDiscs,
+                humanRemainingDiscs = match.humanRemainingDiscs,
+                cpuRemainingDiscs = match.cpuRemainingDiscs,
                 isCpuThinking = false,
                 showEndDialog = false
             )
@@ -116,14 +109,11 @@ class MatchViewModel(
 
             // Compute AI decision off-thread on an isolated snapshot to prevent state races.
             val chosenCol = withContext(aiDispatcher) {
-                moveStrategy.selectColumn(snapshotForAi, DiscColor.BLUE)
+                cpuPlayer.chooseColumn(snapshotForAi)
             }
 
             if (match.state == MatchState.InProgress(DiscColor.BLUE)) {
-                precomputedCpuColumn = chosenCol
-                val nextState = match.playCpuTurn()
-                precomputedCpuColumn = null
-                syncStateAfterMove(nextState)
+                syncStateAfterMove(match.playCpuTurn(precomputedColumn = chosenCol))
             } else {
                 _uiState.update { it.copy(isCpuThinking = false) }
             }
@@ -145,7 +135,7 @@ class MatchViewModel(
             is MatchState.InProgress -> _uiState.value.scoreBoard
         }
 
-        val ended = nextState !is MatchState.InProgress
+        val ended = nextState is MatchState.Finished
 
         _uiState.update { current ->
             current.copy(
@@ -153,8 +143,8 @@ class MatchViewModel(
                 matchState = nextState,
                 lastMove = match.lastMove,
                 moveSequence = current.moveSequence + 1L,
-                humanRemainingDiscs = match.humanPlayer.remainingDiscs,
-                cpuRemainingDiscs = match.cpuPlayer.remainingDiscs,
+                humanRemainingDiscs = match.humanRemainingDiscs,
+                cpuRemainingDiscs = match.cpuRemainingDiscs,
                 isCpuThinking = false,
                 scoreBoard = updatedScore,
                 showEndDialog = ended
@@ -162,16 +152,11 @@ class MatchViewModel(
         }
     }
 
-    class Factory(
-        private val scoreRepository: ScoreRepository
-    ) : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return MatchViewModel(scoreRepository = scoreRepository) as T
-        }
-    }
-
     companion object {
         private const val DEFAULT_CPU_DELAY_MS = 420L
+
+        fun factory(scoreRepository: ScoreRepository): ViewModelProvider.Factory = viewModelFactory {
+            initializer { MatchViewModel(scoreRepository = scoreRepository) }
+        }
     }
 }
