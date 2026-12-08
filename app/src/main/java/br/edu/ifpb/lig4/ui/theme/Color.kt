@@ -18,3 +18,7 @@ val BoardFrameTop = Color(0xFF334155)
 val BoardFrameBottom = Color(0xFF1E293B)
 val EmptySlotColor = Color(0xFF090E1A)
 val VictoryGold = Color(0xFFFACC15)
+
+val TextPrimary = Color(0xFFF8FAFC)
+val TextMuted = Color(0xFF94A3B8)
+val OutlineSubtle = Color(0xFF334155)
