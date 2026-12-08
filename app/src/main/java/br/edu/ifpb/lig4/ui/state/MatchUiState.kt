@@ -16,7 +16,8 @@ data class MatchUiState(
     val cpuRemainingDiscs: Int = Player.INITIAL_DISCS,
     val isCpuThinking: Boolean = false,
     val scoreBoard: ScoreBoard = ScoreBoard(),
-    val showEndDialog: Boolean = false
+    val showEndDialog: Boolean = false,
+    val showResetDialog: Boolean = false
 ) {
     val canHumanInteract: Boolean
         get() = !isCpuThinking &&

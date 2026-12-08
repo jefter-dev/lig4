@@ -91,9 +91,17 @@ class MatchViewModel(
         _uiState.update { it.copy(showEndDialog = false) }
     }
 
+    fun requestResetScore() {
+        _uiState.update { it.copy(showResetDialog = true) }
+    }
+
+    fun dismissResetDialog() {
+        _uiState.update { it.copy(showResetDialog = false) }
+    }
+
     fun resetScoreBoard() {
         scoreRepository.clear()
-        _uiState.update { it.copy(scoreBoard = ScoreBoard()) }
+        _uiState.update { it.copy(scoreBoard = ScoreBoard(), showResetDialog = false) }
     }
 
     private fun scheduleCpuTurn() {
