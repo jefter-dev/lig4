@@ -9,7 +9,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -63,38 +61,27 @@ fun BoardSection(
     }
     val winningSet = remember(winningLine) { winningLine.toSet() }
 
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(7f / 6f)
+            .clip(RoundedCornerShape(20.dp))
     ) {
-        ColumnSelectorBar(
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            renderBoardCanvas(
+                board = board,
+                lastMove = lastMove,
+                dropFraction = dropProgress.value,
+                winningSet = winningSet,
+                winningLine = winningLine,
+                winPulse = winPulse
+            )
+        }
+
+        BoardTouchOverlay(
             board = board,
             canHumanInteract = canHumanInteract,
             onSelectColumn = onSelectColumn
         )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(7f / 6f)
-                .clip(RoundedCornerShape(20.dp))
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                renderBoardCanvas(
-                    board = board,
-                    lastMove = lastMove,
-                    dropFraction = dropProgress.value,
-                    winningSet = winningSet,
-                    winningLine = winningLine,
-                    winPulse = winPulse
-                )
-            }
-
-            BoardTouchOverlay(
-                board = board,
-                canHumanInteract = canHumanInteract,
-                onSelectColumn = onSelectColumn
-            )
-        }
     }
 }
