@@ -110,4 +110,48 @@ class MatchViewModelTest {
         assertEquals(ScoreBoard(), vm.uiState.value.scoreBoard)
         assertEquals(ScoreBoard(), repo.stored)
     }
+
+    @Test
+    fun `cancelling reset dialog keeps persisted score intact`() {
+        val repo = FakeScoreRepository(ScoreBoard(humanWins = 2, cpuWins = 1, draws = 1))
+        val vm = createViewModel(repo = repo)
+
+        vm.requestResetScore()
+        assertTrue(vm.uiState.value.showResetDialog)
+
+        vm.dismissResetDialog()
+        val state = vm.uiState.value
+        assertFalse(state.showResetDialog)
+        assertEquals(ScoreBoard(2, 1, 1), state.scoreBoard)
+        assertEquals(ScoreBoard(2, 1, 1), repo.stored)
+    }
+
+    @Test
+    fun `confirming reset dialog clears score and closes dialog`() {
+        val repo = FakeScoreRepository(ScoreBoard(humanWins = 2, cpuWins = 1, draws = 1))
+        val vm = createViewModel(repo = repo)
+
+        vm.requestResetScore()
+        vm.resetScoreBoard()
+
+        val state = vm.uiState.value
+        assertFalse(state.showResetDialog)
+        assertEquals(ScoreBoard(), state.scoreBoard)
+        assertEquals(ScoreBoard(), repo.stored)
+    }
+
+    @Test
+    fun `new match closes end dialog and preserves score`() {
+        val vm = createViewModel(strategy = MoveStrategy { _, _ -> 6 })
+
+        repeat(4) { col -> vm.onSelectColumn(col) }
+        assertTrue(vm.uiState.value.showEndDialog)
+
+        vm.startNewMatch()
+        val state = vm.uiState.value
+        assertFalse(state.showEndDialog)
+        assertEquals(MatchState.InProgress(DiscColor.RED), state.matchState)
+        assertEquals(ScoreBoard(humanWins = 1), state.scoreBoard)
+        assertTrue(state.canHumanInteract)
+    }
 }
